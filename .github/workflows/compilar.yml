@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-#  GitHub compila UNISON en una Mac en la nube cada vez que subís
+#  GitHub compila UNISON en una Mac y en una PC con Windows en la nube cada vez que subís
 #  cambios (o cuando tocás "Run workflow" en la pestaña Actions).
 #  El plugin terminado aparece en la sección "Releases" del repositorio.
 # ---------------------------------------------------------------------------
@@ -50,18 +50,57 @@ jobs:
           sleep 2
           auval -v aufx Mtab Ms06 | tail -5
 
-      - name: Publicar en Releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release delete ultima --cleanup-tag -y || true
-          gh release create ultima UNISON.zip \
-            --title "UNISON (última versión)" \
-            --notes "Bajá UNISON.zip y seguí el paso A3 del LEEME para instalarlo." \
-            --target "$GITHUB_SHA"
-
       - name: Guardar también como artefacto
         uses: actions/upload-artifact@v4
         with:
           name: UNISON
           path: UNISON.zip
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Bajar el código
+        uses: actions/checkout@v4
+
+      - name: Configurar (descarga JUCE)
+        run: cmake -B build -A x64 -DMETERINGAB_TESTS=ON
+
+      - name: Compilar
+        run: cmake --build build --config Release --target MeteringAB_VST3 MeteringABTests -- /m
+
+      - name: Pruebas automáticas (si algo falla, no se publica)
+        run: ./build/MeteringABTests_artefacts/Release/MeteringABTests.exe
+
+      - name: Empaquetar
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory salida | Out-Null
+          Copy-Item -Recurse "build/MeteringAB_artefacts/Release/VST3/UNISON.vst3" salida/
+          Copy-Item Windows/instalar.bat, Windows/desinstalar.bat salida/
+          Copy-Item "Manual/Manual UNISON.pdf" salida/
+          Compress-Archive -Path salida/* -DestinationPath UNISON-Windows.zip
+
+      - name: Guardar como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: UNISON-Windows
+          path: UNISON-Windows.zip
+
+  publicar:
+    needs: [mac, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Juntar los dos zips
+        uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ultima --cleanup-tag -y -R "$GITHUB_REPOSITORY" || true
+          gh release create ultima UNISON.zip UNISON-Windows.zip -R "$GITHUB_REPOSITORY" \
+            --title "UNISON (última versión)" \
+            --notes "Mac: UNISON.zip. Windows: UNISON-Windows.zip (VST3)." \
+            --target "$GITHUB_SHA"

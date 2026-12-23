@@ -9,7 +9,7 @@ cmake_minimum_required(VERSION 3.22)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Versión mínima de macOS")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "Arquitecturas")
 
-project(MeteringAB VERSION 1.0.26 LANGUAGES C CXX)   # subir la versión hace que Logic vuelva a leer el nombre
+project(MeteringAB VERSION 1.0.27 LANGUAGES C CXX)   # subir la versión hace que Logic vuelva a leer el nombre
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -23,6 +23,15 @@ FetchContent_Declare(
     GIT_SHALLOW    TRUE)
 FetchContent_MakeAvailable(JUCE)
 
+# Mac: AU (el que usa Logic) + VST3. Windows: solo VST3.
+if(APPLE)
+    set(UNISON_FORMATS AU VST3)
+    set(UNISON_COPY TRUE)
+else()
+    set(UNISON_FORMATS VST3)
+    set(UNISON_COPY FALSE)
+endif()
+
 juce_add_plugin(MeteringAB
     COMPANY_NAME             "DIY"
     BUNDLE_ID                "com.0600musica.meteringab"
@@ -30,11 +39,11 @@ juce_add_plugin(MeteringAB
     PLUGIN_CODE              Mtab        # 4 letras, única para este plugin
     PRODUCT_NAME             "UNISON"        # nombre del archivo
     PLUGIN_NAME              "UNISON"        # nombre que muestra Logic (los códigos Ms06/Mtab no cambian: los proyectos viejos lo siguen abriendo)
-    FORMATS                  AU VST3     # AU es el que usa Logic
+    FORMATS                  ${UNISON_FORMATS}
     IS_SYNTH                 FALSE
     NEEDS_MIDI_INPUT         FALSE
     NEEDS_MIDI_OUTPUT        FALSE
-    COPY_PLUGIN_AFTER_BUILD  TRUE)       # lo copia solo a la carpeta de plugins
+    COPY_PLUGIN_AFTER_BUILD  ${UNISON_COPY})   # en Mac lo copia solo a la carpeta de plugins
 
 # Letra Inter (licencia OFL, ver Resources/Fonts/OFL.txt), incluida en el plugin
 # para que se vea igual en cualquier Mac.

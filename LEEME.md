@@ -131,3 +131,9 @@ Muestra la onda que estás escuchando: **PRE FX** (gris) o **POST FX** (azul), e
 - `desinstalar.command` · lo desinstala de tu usuario.
 
 Si cambiás algo del código, subí el cambio a GitHub, esperá el tilde verde, instalá la versión nueva y reabrí el plugin en Logic.
+
+## Windows
+
+En Releases también está **UNISON-Windows.zip** (VST3, 64 bits). Descomprimilo,
+hacé doble clic en `instalar.bat` (pide permiso de administrador) y se copia a
+`C:\Program Files\Common Files\VST3`. Para sacarlo, `desinstalar.bat`.
