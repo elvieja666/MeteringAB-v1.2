@@ -69,7 +69,12 @@ jobs:
         run: cmake --build build --config Release --target MeteringAB_VST3 MeteringABTests -- /m
 
       - name: Pruebas automáticas (si algo falla, no se publica)
-        run: ./build/MeteringABTests_artefacts/Release/MeteringABTests.exe
+        shell: cmd
+        run: |
+          build\MeteringABTests_artefacts\Release\MeteringABTests.exe > pruebas.txt 2>&1
+          set CODE=%ERRORLEVEL%
+          type pruebas.txt
+          exit /b %CODE%
 
       - name: Empaquetar
         shell: pwsh

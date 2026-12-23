@@ -279,6 +279,7 @@ static Result runMeasureCase (int link, std::unique_ptr<Fx> fx)
 
 int main (int argc, char** argv)
 {
+    std::setvbuf (stdout, nullptr, _IONBF, 0);   // en Windows, que se vea todo aunque algo se corte
     juce::ScopedJuceInitialiser_GUI init;
     MeteringABPanel::scopeOpenOnStart = true;   // casi todas las pruebas miran el osciloscopio
 
