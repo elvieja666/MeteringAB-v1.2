@@ -91,4 +91,7 @@ if(METERINGAB_TESTS)
         JucePlugin_Name="UNISON" JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
     target_link_libraries(MeteringABTests PRIVATE
         MeteringABFonts juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags)
+    if(MSVC)   # las pruebas arman muchos plugins en la pila: en Windows la pila por defecto (1 MB) no alcanza
+        target_link_options(MeteringABTests PRIVATE /STACK:67108864)
+    endif()
 endif()
